@@ -105,7 +105,7 @@ export default function Home() {
   return (
     <div className="space-y-20 pb-20">
       {/* Hero Section */}
-      <section className="relative h-[80vh] flex items-center overflow-hidden bg-neutral-900 text-white">
+      <section className="relative h-[100vh] flex items-center overflow-hidden bg-neutral-900 text-white">
         <div className="absolute inset-0 z-0">
           <img 
             src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2000&auto=format&fit=crop" 
@@ -122,8 +122,8 @@ export default function Home() {
             transition={{ duration: 0.8 }}
             className="max-w-2xl space-y-8"
           >
-            <Badge className="bg-white/10 text-white border-white/20 px-4 mt-4 py-1.5 backdrop-blur-sm text-sm">
-              New Season Arrival 2024
+            <Badge className="bg-white/10 text-white border-white/20 px-4 py-1.5 backdrop-blur-sm text-sm">
+              New Season Arrival 2026
             </Badge>
             <h1 className="text-5xl sm:text-7xl font-bold leading-[1.1] tracking-tight">
               Elevate Your <span className="text-neutral-400">Digital</span> Lifestyle.
@@ -131,7 +131,7 @@ export default function Home() {
             <p className="text-lg sm:text-xl text-neutral-300 max-w-lg leading-relaxed">
               Explore our curated collection of premium electronics, fashion, and home essentials. Quality meets modern design.
             </p>
-            <div className="flex flex-wrap gap-4 mb-10 pt-4">
+            <div className="flex flex-wrap gap-4 pt-4">
               <Button size="lg" className="h-14 px-8 text-base bg-white text-black hover:bg-neutral-200">
                 Shop Collection
                 <ArrowRight className="ml-2 w-5 h-5" />
