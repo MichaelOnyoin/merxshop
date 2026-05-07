@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, ShieldCheck, CreditCard, Truck, ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,13 +9,38 @@ import { auth, db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
+import StripePaymentForm from '@/components/StripePaymentForm';
+
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
+//console.log("Stripe Publishable Key:", import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+const BACKEND_URL = import.meta.env.BACKEND_URL || 'express-beta-snowy.vercel.app/';
+console.log("Backend URL:", BACKEND_URL);
 
 export default function Checkout() {
   const navigate = useNavigate();
   const { items, getTotalPrice, clearCart } = useCart();
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal' | 'stripe'>('card');
+  const [clientSecret, setClientSecret] = useState<string>('');
   const totalPrice = getTotalPrice();
+
+  useEffect(() => {
+    if (step === 2 && paymentMethod === 'stripe') {
+      // Create PaymentIntent as soon as the page loads
+      fetch(`https://express.onyoin.com/api/create-payment-intent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: totalPrice }),
+      })
+        .then((res) => res.json())
+        .then((data) => setClientSecret(data.clientSecret))
+        .catch(err => console.error("Error creating payment intent", err));
+    }
+  }, [step, paymentMethod, totalPrice]);
 
   const [formData, setFormData] = useState({
     email: auth.currentUser?.email || '',
@@ -56,7 +81,8 @@ export default function Checkout() {
           quantity: item.quantity
         })),
         total: totalPrice,
-        status: 'pending',
+        status: paymentMethod === 'card' ? 'pending' : 'paid',
+        paymentMethod: paymentMethod,
         createdAt: serverTimestamp(),
         shippingAddress: {
           address: formData.address,
@@ -158,24 +184,97 @@ export default function Checkout() {
                       <div className="space-y-6">
                         <h3 className="text-2xl font-bold flex items-center gap-3">
                           <CreditCard className="w-6 h-6" />
-                          Payment Details
+                          Payment Method
                         </h3>
-                        <div className="p-6 bg-neutral-50 rounded-2xl border border-neutral-200">
-                          <div className="flex justify-between items-center mb-6">
-                            <span className="font-bold">Credit/Debit Card</span>
-                            <div className="flex gap-2">
-                              <div className="w-8 h-5 bg-neutral-200 rounded"></div>
-                              <div className="w-8 h-5 bg-neutral-200 rounded"></div>
-                            </div>
-                          </div>
-                          <div className="space-y-4">
-                            <Input name="cardNumber" placeholder="Card Number" required value={formData.cardNumber} onChange={handleInputChange} className="h-12 font-mono" />
-                            <div className="grid grid-cols-2 gap-4">
-                              <Input name="expiry" placeholder="MM / YY" required value={formData.expiry} onChange={handleInputChange} className="h-12" />
-                              <Input name="cvv" placeholder="CVV" required value={formData.cvv} onChange={handleInputChange} className="h-12" />
-                            </div>
-                          </div>
+                        
+                        <div className="flex flex-col sm:flex-row gap-4">
+                          <Button 
+                            type="button" 
+                            variant={paymentMethod === 'card' ? 'default' : 'outline'}
+                            className={`flex-1 h-14 rounded-2xl ${paymentMethod === 'card' ? 'bg-black text-white' : 'border-neutral-200'}`}
+                            onClick={() => setPaymentMethod('card')}
+                          >
+                            <CreditCard className="w-5 h-5 mr-2" />
+                            Credit Card
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant={paymentMethod === 'paypal' ? 'default' : 'outline'}
+                            className={`flex-1 h-14 rounded-2xl ${paymentMethod === 'paypal' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border-blue-200 text-blue-600'}`}
+                            onClick={() => setPaymentMethod('paypal')}
+                          >
+                            PayPal
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant={paymentMethod === 'stripe' ? 'default' : 'outline'}
+                            className={`flex-1 h-14 rounded-2xl ${paymentMethod === 'stripe' ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-200 text-indigo-600'}`}
+                            onClick={() => setPaymentMethod('stripe')}
+                          >
+                            Stripe
+                          </Button>
                         </div>
+
+                        {paymentMethod === 'card' && (
+                          <div className="p-6 bg-neutral-50 rounded-2xl border border-neutral-200 space-y-4">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="font-bold">Manual Card Entry (Demo)</span>
+                              <div className="flex gap-2">
+                                <div className="w-8 h-5 bg-neutral-200 rounded"></div>
+                                <div className="w-8 h-5 bg-neutral-200 rounded"></div>
+                              </div>
+                            </div>
+                            <div className="space-y-4">
+                              <Input name="cardNumber" placeholder="Card Number" required value={formData.cardNumber} onChange={handleInputChange} className="h-12 font-mono" />
+                              <div className="grid grid-cols-2 gap-4">
+                                <Input name="expiry" placeholder="MM / YY" required value={formData.expiry} onChange={handleInputChange} className="h-12" />
+                                <Input name="cvv" placeholder="CVV" required value={formData.cvv} onChange={handleInputChange} className="h-12" />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {paymentMethod === 'paypal' && (
+                          <div className="p-6 bg-blue-50/30 rounded-2xl border border-blue-100">
+                            <PayPalScriptProvider options={{ clientId: import.meta.env.VITE_PAYPAL_CLIENT_ID || "test" }}>
+                              <PayPalButtons 
+                                style={{ layout: "vertical", shape: "pill" }} 
+                                createOrder={(data, actions) => {
+                                  return actions.order.create({
+                                    intent: "CAPTURE",
+                                    purchase_units: [{
+                                      amount: {
+                                        currency_code: "USD",
+                                        value: totalPrice.toFixed(2),
+                                      },
+                                    }],
+                                  });
+                                }}
+                                onApprove={async (data, actions) => {
+                                  if (actions.order) {
+                                    await actions.order.capture();
+                                    setStep(3);
+                                  }
+                                }}
+                              />
+                            </PayPalScriptProvider>
+                          </div>
+                        )}
+
+                        {paymentMethod === 'stripe' && clientSecret && (
+                          <div className="p-6 bg-indigo-50/30 rounded-2xl border border-indigo-100">
+                            <Elements stripe={stripePromise} options={{ clientSecret }}>
+                              <StripePaymentForm totalAmount={totalPrice} onSuccess={() => setStep(3)} />
+                            </Elements>
+                          </div>
+                        )}
+                        
+                        {paymentMethod === 'stripe' && !clientSecret && (
+                          <div className="p-12 text-center text-neutral-400">
+                            Initializing secure payment...
+                          </div>
+                        )}
+
                         <div className="flex items-center gap-2 text-sm text-neutral-500">
                           <Lock className="w-4 h-4" />
                           All payments are encrypted and secure
@@ -199,8 +298,9 @@ export default function Checkout() {
                           <div>
                             <p className="text-neutral-500 font-medium mb-1">Payment Method</p>
                             <p className="font-bold flex items-center gap-2">
-                              <CreditCard className="w-4 h-4" />
-                              Ending in {formData.cardNumber.slice(-4) || '4242'}
+                              {paymentMethod === 'card' && <><CreditCard className="w-4 h-4" /> Card ending in {formData.cardNumber.slice(-4) || '4242'}</>}
+                              {paymentMethod === 'paypal' && <>PayPal Account</>}
+                              {paymentMethod === 'stripe' && <>Stripe Terminal</>}
                             </p>
                           </div>
                         </div>

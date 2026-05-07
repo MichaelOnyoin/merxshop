@@ -101,13 +101,14 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, User, Search, Menu, X, LogOut } from 'lucide-react';
+import { ShoppingCart, User, Search, Menu, X, LogOut, Settings, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/store/useCart';
-import { auth, loginWithGoogle, logout } from '@/lib/firebase';
+import { auth, logout } from '@/lib/firebase';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { CartDrawer } from './CartDrawer';
+import { AuthModal } from './AuthModal';
 import {
   Sheet,
   SheetContent,
@@ -115,13 +116,34 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authTab, setAuthTab] = useState<'login' | 'signup'>('login');
+  
   const { getItemCount } = useCart();
   const [user] = useAuthState(auth);
   const itemCount = getItemCount();
   const navigate = useNavigate();
+
+  const openLogin = () => {
+    setAuthTab('login');
+    setIsAuthModalOpen(true);
+  };
+
+  const openSignUp = () => {
+    setAuthTab('signup');
+    setIsAuthModalOpen(true);
+  };
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md">
@@ -192,22 +214,63 @@ export default function Navbar() {
             </Sheet>
 
             {user ? (
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="rounded-full overflow-hidden">
-                  <img src={user.photoURL || ''} alt={user.displayName || ''} className="w-full h-full object-cover" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => logout()}>
-                  <LogOut className="w-5 h-5" />
-                </Button>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button variant="ghost" size="icon" className="rounded-full overflow-hidden border border-neutral-100 p-0.5">
+                    {user.photoURL ? (
+                      <img src={user.photoURL} alt={user.displayName || ''} className="w-full h-full object-cover rounded-full" />
+                    ) : (
+                      <div className="w-full h-full bg-neutral-100 flex items-center justify-center">
+                        <User className="w-4 h-4 text-neutral-600" />
+                      </div>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 rounded-xl p-2 mt-2">
+                  <DropdownMenuLabel className="font-bold px-3 py-2">My Account</DropdownMenuLabel>
+                  <div className="px-3 py-1.5 text-xs text-neutral-500 mb-1">{user.email}</div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="rounded-lg px-3 py-2 cursor-pointer">
+                    <User className="mr-2 h-4 w-4" /> Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="rounded-lg px-3 py-2 cursor-pointer">
+                    <CreditCard className="mr-2 h-4 w-4" /> Orders
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="rounded-lg px-3 py-2 cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" /> Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="rounded-lg px-3 py-2 cursor-pointer text-red-600 focus:text-red-700" onClick={() => logout()}>
+                    <LogOut className="mr-2 h-4 w-4" /> Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
-              <Button variant="ghost" size="icon" onClick={() => loginWithGoogle()}>
-                <User className="w-5 h-5" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button variant="ghost" size="icon">
+                    <User className="w-5 h-5 text-neutral-600" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 rounded-xl p-2 mt-2">
+                  <DropdownMenuItem className="rounded-lg px-3 py-2 cursor-pointer font-medium" onClick={openLogin}>
+                    Login
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="rounded-lg px-3 py-2 cursor-pointer font-medium" onClick={openSignUp}>
+                    Sign Up
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
 
             <CartDrawer />
           </div>
+
+          <AuthModal 
+            isOpen={isAuthModalOpen} 
+            onClose={() => setIsAuthModalOpen(false)} 
+            defaultTab={authTab}
+          />
 
           {/* Mobile Menu */}
           <Sheet>
@@ -222,7 +285,11 @@ export default function Navbar() {
                 <Link to="/" className="text-lg font-medium border-b pb-2">Shop All</Link>
                 <button className="text-lg font-medium border-b pb-2 text-left">Categories</button>
                 <button className="text-lg font-medium border-b pb-2 text-left">Featured</button>
-                <button className="text-lg font-medium border-b pb-2 text-left">Account</button>
+                {user ? (
+                  <button className="text-lg font-medium border-b pb-2 text-left" onClick={() => logout()}>Logout</button>
+                ) : (
+                  <button className="text-lg font-medium border-b pb-2 text-left" onClick={openLogin}>Account</button>
+                )}
               </div>
             </SheetContent>
           </Sheet>
@@ -231,4 +298,3 @@ export default function Navbar() {
     </nav>
   );
 }
-

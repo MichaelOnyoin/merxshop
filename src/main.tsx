@@ -6,15 +6,15 @@ import { seedProducts } from './lib/seed.ts';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './lib/firebase.ts';
 
-// Seed initial data when admin logs in
-// onAuthStateChanged(auth, (user) => {
-//   if (user?.email === 'moonyoin@gmail.com') {
-//     //seedProducts(user.email);
-//   }
-// });
+//Seed initial data when admin logs in
+onAuthStateChanged(auth, (user) => {
+  if (user?.email === 'moonyoin@gmail.com') {
+    seedProducts();
+  }
+});
 
 // Seed initial data if needed
-seedProducts();
+//seedProducts();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
