@@ -16,8 +16,8 @@ import StripePaymentForm from '@/components/StripePaymentForm';
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
 //console.log("Stripe Publishable Key:", import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
-const BACKEND_URL = import.meta.env.BACKEND_URL || 'express-beta-snowy.vercel.app/';
-console.log("Backend URL:", BACKEND_URL);
+const BACKEND_URL = import.meta.env.BACKEND_URL || 'http://localhost:8000';
+//console.log("Backend URL:", BACKEND_URL);
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ export default function Checkout() {
   useEffect(() => {
     if (step === 2 && paymentMethod === 'stripe') {
       // Create PaymentIntent as soon as the page loads
-      fetch(`https://express.onyoin.com/api/create-payment-intent`, {
+      fetch(`${BACKEND_URL}/api/create-payment-intent`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: totalPrice }),
