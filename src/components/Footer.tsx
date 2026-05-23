@@ -12,10 +12,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-6">
             <Link to="/" className="flex items-center gap-2 text-white">
-              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+              {/* <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
                 <span className="text-black font-bold text-xl">M</span>
-              </div>
-              <span className="font-bold text-xl tracking-tight">Merxpress</span>
+              </div> */}
+              {/* <span className="font-bold text-xl tracking-tight">Merxpress</span> */}
+              <img src="Merxpress-Logo.png" alt="logo" className="w-2/3 h-8 " />
             </Link>
             <p className="text-sm leading-relaxed max-w-xs">
               Premium shopping destination for global brands. We bring quality and style together in one destination.

@@ -52,7 +52,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 e.stopPropagation();
               }}
             >
-              <Heart className="w-4 h-4" />
+              <Heart className="w-4 h-4" role='button' />
             </Button>
             
             {/* Quick Add Overlay */}
@@ -71,8 +71,21 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div className="space-y-1.5 p-4">
             <div className="flex justify-between items-start">
               <h3 className="font-semibold text-neutral-900 line-clamp-1">{product.name}</h3>
+              {product.discount ? (
+                    <div className="relative ">
+                        
+                        <span className="text-red-500 text-lg font-bold">${product.price}</span>
+                        <span className="text-gray-500 line-through">${product.originalPrice?.toFixed(2)}</span>
+                        <span className="text-red-500 whitespace-nowrap">-{product.discount}%</span>
+                        
+                        
+                    </div>
+                ) : (
               <p className="font-bold text-lg">${product.price}</p>
+                )}
+              
             </div>
+           
             <div className="flex items-center gap-4 text-xs font-medium text-neutral-500">
               <span className="flex items-center gap-1">
                 <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />

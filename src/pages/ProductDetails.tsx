@@ -123,10 +123,22 @@ export default function ProductDetails() {
             <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-neutral-900 leading-tight">
               {product.name}
             </h1>
-            
+            {product.discount ? (
+                    <div className="relative ">
+                        
+                        <span className="text-red-500 text-3xl font-bold">${product.price} </span>
+                        <span className="text-gray-600 text-lg font-md">from </span>
+                        <span className="text-gray-900 line-through">${product.originalPrice?.toFixed(2)} </span>
+                        <span className="text-gray-600 text-lg font-md">&nbsp; a</span>
+                        <span className="text-red-500 whitespace-nowrap"> {product.discount}% discount</span>
+                        
+                        
+                    </div>
+                ) : (
             <p className="text-3xl font-bold text-neutral-900">
               ${product.price}
             </p>
+                )}
           </div>
 
           <p className="text-lg text-neutral-600 leading-relaxed max-w-xl">

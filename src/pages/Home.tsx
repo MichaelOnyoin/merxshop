@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ArrowRight, Zap, ShieldCheck, Globe } from 'lucide-react';
 import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
 
 const MOCK_PRODUCTS: Product[] = [
   {
@@ -185,7 +186,9 @@ export default function Home() {
             <p className="text-neutral-500">Selected products based on quality and innovation.</p>
           </div>
           <Button variant="link" className="text-black font-bold group">
-            View All Products
+            <Link to="/products">
+            View All Products</Link>
+
             <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </div>
@@ -204,7 +207,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
-            {products.map(product => (
+            {products.map(product=> (
               <div key={product.id}>
                 <ProductCard product={product} />
               </div>

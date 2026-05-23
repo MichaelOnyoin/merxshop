@@ -11,6 +11,9 @@ export interface Product {
   rating: number;
   stock: number;
   isFeatured?: boolean;
+  originalPrice?: number;
+  discount?: number;
+  
 }
 
 interface CartItem extends Product {

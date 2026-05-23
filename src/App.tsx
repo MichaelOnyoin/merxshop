@@ -7,6 +7,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Profile from './pages/Profile';
 import Shop from './pages/Shop';
+import Products from './pages/Products';
 
 //import './index.css'
 
@@ -21,6 +22,7 @@ export default function App() {
             <Route path="/product/:id" element={<ProductDetails />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/products" element={<Products />} />
             <Route path="/checkout" element={<Checkout />} />
           </Routes>
         </main>
