@@ -13,6 +13,8 @@ import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import StripePaymentForm from '@/components/StripePaymentForm';
+import MomoPaymentForm from "@/components/MtnPayment";
+import MomoPaymentPage from './Mtn';
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
 //console.log("Stripe Publishable Key:", import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
@@ -24,7 +26,7 @@ export default function Checkout() {
   const { items, getTotalPrice, clearCart } = useCart();
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal' | 'stripe'>('card');
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal' | 'stripe' | 'MTN'>('card');
   const [clientSecret, setClientSecret] = useState<string>('');
   const totalPrice = getTotalPrice();
 
@@ -39,6 +41,15 @@ export default function Checkout() {
         .then((res) => res.json())
         .then((data) => setClientSecret(data.clientSecret))
         .catch(err => console.error("Error creating payment intent", err));
+    }
+    if (step === 2 && paymentMethod === 'MTN'){
+      fetch(`${BACKEND_URL}/api/payments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: totalPrice }),
+      })
+        .then((res) => res.json())
+        .catch(err => console.error("Error creating payment for MTN", err));
     }
   }, [step, paymentMethod, totalPrice]);
 
@@ -212,6 +223,16 @@ export default function Checkout() {
                             onClick={() => setPaymentMethod('stripe')}
                           >
                             Stripe
+
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant={paymentMethod === 'MTN' ? 'default' : 'outline'}
+                            className={`flex-1 h-14 rounded-2xl ${paymentMethod === 'MTN' ? 'bg-yellow-600 text-white hover:bg-indigo-700' : 'border-indigo-200 text-indigo-600'}`}
+                            onClick={() => setPaymentMethod('MTN')}
+                          >
+                            MTN
+                            
                           </Button>
                         </div>
 
@@ -274,6 +295,14 @@ export default function Checkout() {
                             Initializing secure payment...
                           </div>
                         )}
+
+                        {paymentMethod === 'MTN' &&  (
+                          <div className="p-6 bg-yellow-50/30 rounded-2xl ">
+                            {/* <MomoPaymentForm/> */}
+                            <MomoPaymentPage/>
+                          </div>
+                        )}
+
 
                         <div className="flex items-center gap-2 text-sm text-neutral-500">
                           <Lock className="w-4 h-4" />

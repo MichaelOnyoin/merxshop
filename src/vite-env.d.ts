@@ -8,6 +8,9 @@ interface ImportMetaEnv {
   readonly BACKEND_URL: string;
   readonly VITE_PRIVATE_KEY: string;
   readonly NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: string;
+  
+
+
 }
 
 interface ImportMeta {

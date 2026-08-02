@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import Profile from './pages/Profile';
 import Shop from './pages/Shop';
 import Products from './pages/Products';
+import MomoPaymentPage from "./pages/Mtn";
 
 //import './index.css'
 
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/shop" element={<Shop />} />
             <Route path="/products" element={<Products />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/mtn" element={<MomoPaymentPage />} />
           </Routes>
         </main>
         <Footer />

@@ -16,7 +16,7 @@ export default function Footer() {
                 <span className="text-black font-bold text-xl">M</span>
               </div> */}
               {/* <span className="font-bold text-xl tracking-tight">Merxpress</span> */}
-              <img src="Merxpress-Logo.png" alt="logo" className="w-2/3 h-8 " />
+              <img src="Merxpress-Logo.png" alt="logo" className="w-50 h-8 " />
             </Link>
             <p className="text-sm leading-relaxed max-w-xs">
               Premium shopping destination for global brands. We bring quality and style together in one destination.

@@ -69,10 +69,12 @@ export function AuthModal({ isOpen, onClose, defaultTab = 'login' }: AuthModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden rounded-2xl border-none">
-        <div className="bg-black p-8 text-white">
+      <DialogContent className="sm:max-w-[400px] h-[4/4] p-0 overflow-hidden rounded-2xl border-none">
+        <div className="bg-black p-8 mt-10 text-center  text-white">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold tracking-tight">LUXE COLLECTIVE</DialogTitle>
+            <DialogTitle className="text-xl font-bold tracking-tight">
+             <img src="Merxpress-Logo.png" alt="logo" className="w-50 h-8 text-center" />
+            </DialogTitle>
             <DialogDescription className="text-neutral-400">
               Join our community for exclusive access to premium collections.
             </DialogDescription>
@@ -81,7 +83,7 @@ export function AuthModal({ isOpen, onClose, defaultTab = 'login' }: AuthModalPr
         
         <div className="p-8">
           <Tabs defaultValue={defaultTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8 bg-neutral-100 p-1 rounded-xl">
+            <TabsList className="grid w-full grid-cols-2 mb-4 bg-neutral-100 p-1 rounded-xl">
               <TabsTrigger value="login" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Login</TabsTrigger>
               <TabsTrigger value="signup" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Sign Up</TabsTrigger>
             </TabsList>
@@ -111,12 +113,12 @@ export function AuthModal({ isOpen, onClose, defaultTab = 'login' }: AuthModalPr
                     className="h-11 rounded-xl border-neutral-200 focus-visible:ring-black"
                   />
                 </div>
-                <Button type="submit" className="w-full h-11 rounded-xl font-bold bg-black hover:bg-neutral-800" disabled={isLoading}>
+                <Button type="submit" className="w-full h-10 rounded-xl font-bold bg-black hover:bg-neutral-800" disabled={isLoading}>
                   {isLoading ? "Signing in..." : "Sign In"}
                 </Button>
               </form>
               
-              <div className="relative py-4">
+              <div className="relative py-0 ">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t border-neutral-200" />
                 </div>
@@ -127,7 +129,7 @@ export function AuthModal({ isOpen, onClose, defaultTab = 'login' }: AuthModalPr
               
               <Button 
                 variant="outline" 
-                className="w-full h-11 rounded-xl border-neutral-200 hover:bg-neutral-50 flex items-center gap-2"
+                className="w-full h-11 mb-10 rounded-xl border-neutral-200 hover:bg-neutral-50 flex items-center gap-2"
                 onClick={handleGoogleLogin}
                 disabled={isLoading}
               >

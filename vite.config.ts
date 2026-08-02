@@ -29,6 +29,12 @@ export default defineConfig(({mode}) => {
       'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
       },
       hmr: process.env.DISABLE_HMR !== 'true',
+      proxy: {
+      "/api": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+       },
+      },
     },
   };
 });
